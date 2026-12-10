@@ -43,11 +43,11 @@ class SummaryReportSheet implements FromArray, WithCustomStartCell, WithTitle, W
                 $recipients,
                 "=C$r-E$r-G$r-I$r",
                 $clicked,
-                "=IF(E$r/C$)",
+                "=IF(C$r>0,E$r/C$r,0)",
                 '',                 // No Response count (manual)
-                "=IF(G$r/C$r)",
+                "=IF(C$r>0,N(G$r)/C$r,0)",
                 '',                 // Reported to ISS count (manual)
-                "=IF(I$r)/C$)",
+                "=IF(C$r>0,N(I$r)/C$r,0)",
                 "=F$r+H$r+J$r",
             ];
             $r++;
@@ -77,7 +77,7 @@ class SummaryReportSheet implements FromArray, WithCustomStartCell, WithTitle, W
                 $sheet->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(12);
 
                 $sheet->setCellValue('A1', 'Phishing Simulation - Summary of Result');
-                $sheet->setCellValue('A2', 'as of ' . now()->format('F Y'));
+                $sheet->setCellValue('A2', 'as of ' . now()->format('F d, Y'));
                 $sheet->getStyle('A1')->getFont()->setBold(true);
                 $sheet->getStyle('A2')->getFont()->setItalic(true);
 
