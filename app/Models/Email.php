@@ -11,4 +11,9 @@ class Email extends Model
 
     protected $connection = 'mysql';
     protected $table = 'user_details';
+
+    public function campaignToken()
+    {
+        return $this->belongsTo(Token::class, 'campaign_token_id');
+    }
 }
