@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Exports\EmailsExport;
 use App\Mail\DashboardTestMail;
 use App\Models\Email;
+use App\Models\Token;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -29,15 +31,33 @@ class DashboardController extends Controller
 
     public function get_data()
     {
-        $data = Email::select('email', 'ip_address');
+        $data = Token::select('scenario', 'created_at')
+            ->groupBy('scenario', 'created_at');
 
         return DataTables::of($data)
-        ->make(true);
+            ->addColumn('excel', function ($row) {
+                return '<a href="' . route('dashboard.export', ['scenario' => $row->scenario, 'created_at' => $row->getRawOriginal('created_at')]) . '" class="btn btn-success btn-sm"><i class="fa-solid fa-file-excel"></i></a>';
+            })
+            ->editColumn('created_at', function ($row) {
+                return $row->created_at ? Carbon::parse($row->created_at)->format('Y-m-d H:i:s') : '';
+            })
+            ->rawColumns(['excel'])
+            ->make(true);
     }
 
-    public function export()
+    public function export(Request $request)
     {
-        return Excel::download(new EmailsExport, 'Emails.xlsx');
+        $request->validate([
+            'scenario' => 'required|string',
+            'created_at' => 'required|date',
+        ]);
+
+        $createdAt = Carbon::parse($request->created_at)->format('Y-m-d H:i:s');
+
+        return Excel::download(
+            new EmailsExport($request->scenario, $createdAt),
+            $request->scenario . '_' . Carbon::parse($createdAt)->format('Ymd_His') . '.xlsx'
+        );
     }
 
     public function phishing()

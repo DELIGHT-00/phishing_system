@@ -13,6 +13,15 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class SummaryReportSheet implements FromArray, WithCustomStartCell, WithTitle, WithEvents
 {
+    protected $scenario;
+    protected $createdAt;
+
+    public function __construct($scenario, $createdAt)
+    {
+        $this->scenario = $scenario;
+        $this->createdAt = $createdAt;
+    }
+
     public function array(): array
     {
         $campaigns = DB::table('campaign_tokens as ct')
@@ -23,6 +32,8 @@ class SummaryReportSheet implements FromArray, WithCustomStartCell, WithTitle, W
                 DB::raw('COUNT(DISTINCT ct.id) as recipients'),
                 DB::raw('COUNT(DISTINCT ud.campaign_token_id) as clicked')
             )
+            ->where('ct.scenario', $this->scenario)
+            ->where('ct.created_at', $this->createdAt)
             ->groupBy('ct.scenario', 'ct.created_at')
             ->orderBy('ct.scenario')
             ->orderBy('ct.created_at')
@@ -107,7 +118,7 @@ class SummaryReportSheet implements FromArray, WithCustomStartCell, WithTitle, W
                 // Vertically merged headers (rows 4-5)
                 $vertical = [
                     'A' => 'Scenario',
-                    'B' => 'Date & Time',
+                    'B' => 'Email Notif Date & Time',
                     'C' => "Target Recipients",
                     'D' => "Remaining Recipients",
                     'K' => 'TOTAL',

@@ -30,12 +30,12 @@
                             <div class="container-fluid">
                                 <div class="card">
                                     <div class="card-body">
-                                        <a href="{{ route('dashboard.export') }}" class="btn btn-success mb-3">Export to Excel</a>
                                         <table id="emailsTable" class="table table-bordered table-striped w-100">
                                             <thead>
                                                 <tr>
-                                                    <th>Email</th>
-                                                    <th>IP Address</th>
+                                                    <th></th>
+                                                    <th>Scenario</th>
+                                                    <th>Email Notification Date & Time</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -55,10 +55,25 @@
             $('#emailsTable').DataTable({
                 processing: true,
                 serverSide: true,
-                ajax: "{{ route('dashboard.data') }}",
+                responsive: true,
+                "ajax": {
+                    "url": "{{ route('dashboard.data') }}",
+                    "type": "GET",
+                },
+                order: [[2, 'desc']],
                 columns: [
-                    { data: 'email', name: 'email' },
-                    { data: 'ip_address', name: 'ip_address' }
+                    { 
+                        data: 'excel', 
+                        name: 'excel',
+                    },
+                    { 
+                        data: 'scenario', 
+                        name: 'scenario' 
+                    },
+                    { 
+                        data: 'created_at', 
+                        name: 'created_at' 
+                    }
                 ]
             });
         });

@@ -17,9 +17,9 @@
             <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation" tabindex="-1">
                 <li class="nav-item menu-open">
                   <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'bg-secondary' : 'bg-body-secondary' }}" aria-expanded="true">
-                      <i class="nav-icon fa-solid fa-gauge"></i>
+                      <i class="nav-icon fa-solid fa-file"></i>
                         <p>
-                            Dashboard
+                            Report
                         </p>
                     </a>
                 </li>
