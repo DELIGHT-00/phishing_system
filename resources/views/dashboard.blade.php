@@ -66,14 +66,15 @@
                     { 
                         data: 'excel', 
                         name: 'excel',
+                        class: 'text-center'
                     },
                     { 
                         data: 'scenario', 
-                        name: 'scenario' 
+                        name: 'scenario',
                     },
                     { 
                         data: 'created_at', 
-                        name: 'created_at' 
+                        name: 'created_at',
                     }
                 ]
             });
