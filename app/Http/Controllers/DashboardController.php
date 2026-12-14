@@ -36,10 +36,10 @@ class DashboardController extends Controller
 
         return DataTables::of($data)
             ->addColumn('excel', function ($row) {
-                return '<a href="' . route('dashboard.export', ['scenario' => $row->scenario, 'created_at' => $row->getRawOriginal('created_at')]) . '" class="btn btn-success btn-sm"><i class="fa-solid fa-file-excel"></i></a>';
+                return '<a href="' . route('dashboard.export', ['scenario' => $row->scenario, 'created_at' => $row->getRawOriginal('created_at')]) . '" class="btn btn-success btn-sm"><i class="fa-solid fa-file-excel me-1"></i><span>Export</span></a>';
             })
-            ->editColumn('created_at', function ($row) {
-                return $row->created_at ? Carbon::parse($row->created_at)->format('Y-m-d H:i:s') : '';
+            ->addColumn('created_at', function ($row) {
+                return $row->created_at ? Carbon::parse($row->created_at)->format('F d, Y - h:i:s A') : '';
             })
             ->rawColumns(['excel'])
             ->make(true);
@@ -56,7 +56,7 @@ class DashboardController extends Controller
 
         return Excel::download(
             new EmailsExport($request->scenario, $createdAt),
-            $request->scenario . '_' . Carbon::parse($createdAt)->format('Ymd_His') . '.xlsx'
+            $request->scenario . ' ' . Carbon::parse($createdAt)->format('F d, Y - h-i-s A') . '.xlsx'
         );
     }
 

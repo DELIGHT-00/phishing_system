@@ -33,7 +33,7 @@
                                         <table id="emailsTable" class="table table-bordered table-striped w-100">
                                             <thead>
                                                 <tr>
-                                                    <th></th>
+                                                    <th>Export</th>
                                                     <th>Scenario</th>
                                                     <th>Email Notification Date & Time</th>
                                                 </tr>
@@ -56,6 +56,7 @@
                 processing: true,
                 serverSide: true,
                 responsive: true,
+                orderable: true,
                 "ajax": {
                     "url": "{{ route('dashboard.data') }}",
                     "type": "GET",

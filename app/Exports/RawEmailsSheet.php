@@ -4,7 +4,6 @@ namespace App\Exports;
 
 use App\Models\Email;
 use Maatwebsite\Excel\Concerns\FromQuery;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -12,7 +11,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
 
-class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustomStartCell, WithEvents, ShouldAutoSize, WithTitle
+class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustomStartCell, WithEvents, WithTitle
 {
     protected $scenario;
     protected $createdAt;
@@ -31,7 +30,7 @@ class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustom
                 $q->where('scenario', $this->scenario)
                   ->where('created_at', $this->createdAt);
             })
-            ->select('email', 'ip_address', 'created_at', 'campaign_token_id')
+            ->select('id', 'ip_address', 'created_at', 'campaign_token_id')
             ->orderBy('created_at');
     }
 
@@ -50,7 +49,7 @@ class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustom
         $token = $row->campaignToken;
 
         return [
-            $row->email,
+            $token ? $token->recipient_email : '',
             $token ? $token->employee_number : '',
             $token ? $token->employee_name : '',
             $token ? $token->position : '',
@@ -76,6 +75,9 @@ class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustom
                 $lastRow = max($sheet->getHighestRow(), 7);
 
                 $sheet->setShowGridLines(false);
+                foreach (['A' => 35, 'B' => 14, 'C' => 28, 'D' => 25, 'E' => 22, 'F' => 25, 'G' => 22, 'H' => 16, 'I' => 12, 'J' => 12] as $col => $w) {
+                    $sheet->getColumnDimension($col)->setWidth($w);
+                }
                 $sheet->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(12);
 
                 $sheet->setCellValue('A1', 'Phishing Simulation - Result (Employees who clicked)');
