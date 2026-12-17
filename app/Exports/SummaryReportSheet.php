@@ -54,8 +54,8 @@ class SummaryReportSheet implements FromArray, WithCustomStartCell, WithTitle, W
                 $recipients,
                 "=C$r-E$r-G$r-I$r",
                 $clicked,
-                "=IF(C$r>0,E$r/C$r,0)",
-                '',                 // No Response count (manual)
+                "=IF(C$r>0,E$r/C$r,0)", //Clicked Formula
+                "=C$r-E$r-I$r",     // No Response count
                 "=IF(C$r>0,N(G$r)/C$r,0)",
                 '',                 // Reported to ISS count (manual)
                 "=IF(C$r>0,N(I$r)/C$r,0)",
@@ -151,11 +151,8 @@ class SummaryReportSheet implements FromArray, WithCustomStartCell, WithTitle, W
                 }
                 $sheet->getStyle('K6:K' . $lastRow)->getFont()->setBold(true);
 
-                // Filter (date, scenario, etc.) on the header row
-                $sheet->setAutoFilter('A5:B' . $lastRow);
-
                 // Column widths / row heights (match reference)
-                foreach (['A' => 18, 'B' => 21, 'C' => 12, 'D' => 12, 'E' => 8, 'F' => 8, 'G' => 8, 'H' => 8, 'I' => 8, 'J' => 8, 'K' => 10] as $col => $w) {
+                foreach (['A' => 18, 'B' => 21, 'C' => 12, 'D' => 12, 'E' => 8, 'F' => 8, 'G' => 12, 'H' => 8, 'I' => 8, 'J' => 8, 'K' => 10] as $col => $w) {
                     $sheet->getColumnDimension($col)->setWidth($w);
                 }
                 $sheet->getRowDimension(4)->setRowHeight(18);

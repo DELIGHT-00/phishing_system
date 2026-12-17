@@ -2,7 +2,7 @@
 
 namespace App\Exports;
 
-use App\Models\Email;
+use App\Models\Token;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
@@ -15,6 +15,7 @@ class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustom
 {
     protected $scenario;
     protected $createdAt;
+    protected $rowNumber = 0;
 
     public function __construct($scenario, $createdAt)
     {
@@ -24,14 +25,13 @@ class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustom
 
     public function query()
     {
-        return Email::query()
-            ->with('campaignToken')
-            ->whereHas('campaignToken', function ($q) {
-                $q->where('scenario', $this->scenario)
-                  ->where('created_at', $this->createdAt);
-            })
-            ->select('id', 'ip_address', 'created_at', 'campaign_token_id')
-            ->orderBy('created_at');
+        return Token::query()
+            ->with(['userDetails' => function ($q) {
+                $q->orderBy('created_at');
+            }])
+            ->where('scenario', $this->scenario)
+            ->where('created_at', $this->createdAt)
+            ->orderBy('id');
     }
 
     public function startCell(): string
@@ -41,24 +41,26 @@ class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustom
 
     public function headings(): array
     {
-        return ['Email', 'Employee No', 'Employee Name', 'Position', 'Division', 'Department', 'Section', 'IP Address', 'Date', 'Time'];
+        return ['#', 'Email', 'Employee No', 'Employee Name', 'Position', 'Division', 'Department', 'Section', 'IP Address', 'Date', 'Time'];
     }
 
     public function map($row): array
     {
-        $token = $row->campaignToken;
+        // First click (if any) provides IP address, date and time
+        $click = $row->userDetails->first();
 
         return [
-            $token ? $token->recipient_email : '',
-            $token ? $token->employee_number : '',
-            $token ? $token->employee_name : '',
-            $token ? $token->position : '',
-            $token ? $token->division : '',
-            $token ? $token->department : '',
-            $token ? $token->section : '',
-            $row->ip_address,
-            $row->created_at ? $row->created_at->format('Y-m-d') : '',
-            $row->created_at ? $row->created_at->format('H:i:s') : '',
+            ++$this->rowNumber,
+            $row->recipient_email,
+            $row->employee_number,
+            $row->employee_name,
+            $row->position,
+            $row->division,
+            $row->department,
+            $row->section,
+            $click ? $click->ip_address : '',
+            $click && $click->created_at ? $click->created_at->format('Y-m-d') : '',
+            $click && $click->created_at ? $click->created_at->format('H:i:s A') : '',
         ];
     }
 
@@ -75,29 +77,41 @@ class RawEmailsSheet implements FromQuery, WithHeadings, WithMapping, WithCustom
                 $lastRow = max($sheet->getHighestRow(), 7);
 
                 $sheet->setShowGridLines(false);
-                foreach (['A' => 35, 'B' => 14, 'C' => 28, 'D' => 25, 'E' => 22, 'F' => 25, 'G' => 22, 'H' => 16, 'I' => 12, 'J' => 12] as $col => $w) {
+                foreach (['A' => 5, 'B' => 25, 'C' => 14, 'D' => 28, 'E' => 25, 'F' => 22, 'G' => 25, 'H' => 25, 'I' => 16, 'J' => 12, 'K' => 12] as $col => $w) {
                     $sheet->getColumnDimension($col)->setWidth($w);
                 }
                 $sheet->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(12);
 
-                $sheet->setCellValue('A1', 'Phishing Simulation - Result (Employees who clicked)');
+                $sheet->setCellValue('A1', 'Phishing Simulation - Result');
                 $sheet->setCellValue('A2', 'as of ' . now()->format('F d, Y'));
                 $sheet->getStyle('A1')->getFont()->setBold(true);
                 $sheet->getStyle('A2')->getFont()->setItalic(true);
 
                 $sheet->setCellValue('A4', 'Scenario:');
-                $sheet->setCellValue('B4', $this->scenario);
+                $sheet->setCellValue('C4', $this->scenario);
                 $sheet->setCellValue('A5', 'Email Notif. Date & Time:');
-                $sheet->setCellValue('B5', $this->createdAt);
+                $sheet->setCellValue('C5', $this->createdAt);
                 $sheet->getStyle('A4:A5')->getFont()->setBold(true);
-                $sheet->getStyle('B4:B5')->getAlignment()->setHorizontal('left');
+                $sheet->getStyle('C4:C5')->getAlignment()->setHorizontal('left');
 
-                $header = $sheet->getStyle('A7:J7');
+                $header = $sheet->getStyle('A7:K7');
                 $header->getFont()->setBold(true);
                 $header->getAlignment()->setHorizontal('center');
                 $header->getFill()->setFillType('solid')->getStartColor()->setRGB('FFFF00');
 
-                $sheet->getStyle('A7:J' . $lastRow)
+                $sheet->getStyle('A8:A' . $lastRow)->getAlignment()
+                    ->setHorizontal('center')
+                    ->setVertical('center');
+
+                // Light red highlight for rows with an IP address (clicked)
+                for ($row = 8; $row <= $lastRow; $row++) {
+                    if (trim((string) $sheet->getCell('I' . $row)->getValue()) !== '') {
+                        $sheet->getStyle("A{$row}:K{$row}")->getFill()
+                            ->setFillType('solid')->getStartColor()->setRGB('FFC7CE');
+                    }
+                }
+
+                $sheet->getStyle('A7:K' . $lastRow)
                     ->applyFromArray(['borders' => ['allBorders' => ['borderStyle' => 'thin']]]);
             },
         ];

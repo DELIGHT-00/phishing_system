@@ -19,7 +19,7 @@ class EmailsExport implements WithMultipleSheets
     {
         return [
             new RawEmailsSheet($this->scenario, $this->createdAt),
-            new NotClickedEmailsSheet($this->scenario, $this->createdAt),
+            // new NotClickedEmailsSheet($this->scenario, $this->createdAt),
             new SummaryReportSheet($this->scenario, $this->createdAt),
         ];
     }
